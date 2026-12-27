@@ -1,1 +1,14 @@
-{ "code": 2, "version": "1.1", "apk": "https://github.com/amirulislamakash322-tech/halkhata/raw/main/apk/halkhata-v1.1.apk", "notes": ["নতুন আপডেট এলে এখন হোমেই নিজে থেকে খবর দেখাবে"] }
+{
+ "code": 3,
+ "version": "1.2",
+ "apk": "https://github.com/amirulislamakash322-tech/halkhata/raw/main/apk/personal-expense-v1.2.apk",
+ "sha256": "6ab34281d4736118239c88f92c7fc276487cb50b301fec9ea8653f1258c30ba9",
+ "notes": [
+  "নতুন নাম Personal Expense, পুরো নতুন ডিজাইন, আইকন ও অ্যানিমেশন",
+  "দোকানের ক্যাশ থেকে নেওয়া টাকার আলাদা খাতা",
+  "সব ধরনের আয়, কত বাঁচল আর মোট কত দেনা এক জায়গায়",
+  "খরচ আরও বিস্তারিত লেখা যায়, প্রতিটা খাতের নিজের পাতা",
+  "AI-এর আলাদা সেকশন: রসিদ, বিশ্লেষণ, বাজেট, মেসেজ",
+  "আপডেটের নোটিফিকেশন, আর অ্যাপের ভেতর থেকেই ইনস্টল"
+ ]
+}

@@ -1,6 +1,6 @@
 package bd.akash.halkhata;
 import android.content.*; import android.database.*; import android.net.Uri; import android.os.ParcelFileDescriptor; import java.io.*;
-/** শেয়ার করা PDF/ছবি অন্য অ্যাপকে পড়তে দেয়; শুধু cache/share ফোল্ডার। */
+/** শেয়ার করা PDF/ছবি অন্য অ্যাপকে পড়তে দেয়; শুধু cache/share ফোল্ডার। লেখা যায় শুধু রসিদের ছবিতে (cam.jpg)। */
 public class Files extends ContentProvider {
   private File f(Uri u) throws FileNotFoundException {
     String n = u.getLastPathSegment();
@@ -8,8 +8,12 @@ public class Files extends ContentProvider {
     return new File(new File(getContext().getCacheDir(), "share"), n);
   }
   public boolean onCreate() { return true; }
-  public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException { return ParcelFileDescriptor.open(f(u), ParcelFileDescriptor.MODE_READ_ONLY); }
-  public String getType(Uri u) { String n = String.valueOf(u.getLastPathSegment()); return n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream"; }
+  public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
+    File x = f(u); if (!mode.contains("w")) return ParcelFileDescriptor.open(x, ParcelFileDescriptor.MODE_READ_ONLY);
+    if (!"cam.jpg".equals(x.getName())) throw new FileNotFoundException(); x.getParentFile().mkdirs();
+    return ParcelFileDescriptor.open(x, ParcelFileDescriptor.parseMode(mode));
+  }
+  public String getType(Uri u) { String n = String.valueOf(u.getLastPathSegment()); return n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".jpg") ? "image/jpeg" : n.endsWith(".apk") ? "application/vnd.android.package-archive" : "application/octet-stream"; }
   public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
     if (p == null) p = new String[]{"_display_name", "_size"};
     MatrixCursor c = new MatrixCursor(p); Object[] r = new Object[p.length];

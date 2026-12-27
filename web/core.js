@@ -1,4 +1,4 @@
-/* হালখাতা — হিসাবের মূল নিয়ম। এখানে কোনো স্ক্রিন নেই, শুধু যোগ-বিয়োগ ও লেখা বোঝা। */
+/* Personal Expense: হিসাবের মূল নিয়ম। এখানে কোনো স্ক্রিন নেই, শুধু যোগ-বিয়োগ ও লেখা বোঝা। */
 (function (g) {
 'use strict';
 const N = s => String(s == null ? '' : s).normalize('NFC');
@@ -26,35 +26,51 @@ const mName = ym => MON[+ym.slice(5, 7) - 1] + ' ' + bn(ym.slice(0, 4));
 const dName = s => bn(+s.slice(8)) + ' ' + MON[+s.slice(5, 7) - 1];
 
 const CATS = [
-  { id: 'food', n: 'বাইরের খাবার', i: 'cup' }, { id: 'home', n: 'বাড়িতে', i: 'house' },
-  { id: 'self', n: 'নিজের জন্য', i: 'user' }, { id: 'trans', n: 'যাতায়াত', i: 'bus' },
-  { id: 'phone', n: 'মোবাইল ও নেট', i: 'phone' }, { id: 'rent', n: 'বাসা ভাড়া', i: 'key' },
-  { id: 'shop', n: 'কেনাকাটা', i: 'bag' }, { id: 'med', n: 'চিকিৎসা', i: 'plus' },
+  { id: 'food', n: 'বাইরের খাবার', i: 'cup', sub: ['চা-নাস্তা', 'দুপুরের খাবার', 'রাতের খাবার', 'রেস্টুরেন্ট', 'ফল ও মিষ্টি', 'সিগারেট/পান'] },
+  { id: 'trans', n: 'যাতায়াত', i: 'bus', sub: ['রিকশা', 'বাস', 'সিএনজি/অটো', 'ট্রেন/লঞ্চ', 'রাইড শেয়ার', 'তেল/গ্যাস'] },
+  { id: 'shop', n: 'কেনাকাটা', i: 'bag', sub: ['জামাকাপড়', 'জুতা', 'বাজার', 'ঘরের জিনিস', 'ইলেকট্রনিক্স', 'প্রসাধনী'] },
+  { id: 'phone', n: 'মোবাইল ও নেট', i: 'phone', sub: ['রিচার্জ', 'এমবি/প্যাক', 'ওয়াইফাই', 'অ্যাপ/সাবস্ক্রিপশন'] },
+  { id: 'home', n: 'বাড়িতে', i: 'house', sub: ['বাবা-মা', 'ভাই-বোন', 'সংসার খরচ', 'বাড়ির বাজার'] },
+  { id: 'rent', n: 'বাসা ভাড়া', i: 'key', sub: ['ভাড়া', 'সিট/রুম', 'সার্ভিস চার্জ', 'অগ্রিম'] },
+  { id: 'bill', n: 'বিল', i: 'bolt', sub: ['বিদ্যুৎ', 'গ্যাস', 'পানি', 'ময়লা', 'বুয়া'] },
+  { id: 'med', n: 'চিকিৎসা', i: 'plus', sub: ['ওষুধ', 'ডাক্তার', 'টেস্ট'] },
+  { id: 'self', n: 'নিজের জন্য', i: 'user', sub: ['সেলুন', 'জিম', 'শখ', 'যত্ন'] },
+  { id: 'edu', n: 'পড়াশোনা', i: 'cap', sub: ['বই-খাতা', 'কোর্স', 'ফি'] },
+  { id: 'fun', n: 'ঘোরা ও বিনোদন', i: 'ticket', sub: ['ঘুরতে যাওয়া', 'সিনেমা', 'গেম', 'আড্ডা'] },
+  { id: 'inst', n: 'কিস্তি', i: 'cal', sub: ['লোন', 'ফোনের কিস্তি', 'সমিতি'] },
+  { id: 'dan', n: 'দান ও উপহার', i: 'gift', sub: ['দান', 'উপহার', 'দাওয়াত'] },
   { id: 'people', n: 'মানুষকে দেওয়া', i: 'users' }, { id: 'other', n: 'অন্যান্য', i: 'dots' }
 ];
+const INC = [{ id: 'salary', n: 'বেতন' }, { id: 'over', n: 'ওভারটাইম' }, { id: 'bonus', n: 'বোনাস' }, { id: 'comm', n: 'কমিশন' }, { id: 'side', n: 'বাড়তি কাজ' }, { id: 'sell', n: 'বিক্রি' }, { id: 'igift', n: 'উপহার/বাড়ি থেকে' }, { id: 'extra', n: 'অন্য আয়' }];
+const inc = id => INC.find(c => c.id === id) || INC[INC.length - 1];
+const PAY = [['cash', 'নগদ'], ['bkash', 'বিকাশ'], ['nagad', 'নগদ অ্যাপ'], ['bank', 'ব্যাংক/কার্ড'], ['due', 'অন্যভাবে']];
 const cats = S => CATS.concat(S.cats || []);
 const cat = (S, id) => cats(S).find(c => c.id === id) || CATS[CATS.length - 1];
 
-const blank = () => ({ v: 1, set: { name: '', rate: 70, salary: 15000, theme: 'auto', rem: false, remT: '21:30', upd: '', ai: '', aiKey: '' },
-  tx: [], meals: {}, budgets: {}, cats: [], bills: [], vault: null, seen: 0, latest: null, lastBackup: '', chat: [] });
+const blank = () => ({ v: 2, set: { name: '', rate: 70, salary: 15000, theme: 'auto', rem: false, remT: '21:30', upd: '', updN: true, ai: '', aiKey: '' },
+  tx: [], meals: {}, budgets: {}, cats: [], bills: [], goals: [], vault: null, seen: 0, latest: null, lastBackup: '', chat: [] });
 
 const mealN = m => m ? r2((+m.s || 0) + (+m.d || 0) + (+m.r || 0)) : 0;
 
 /* এক মাসের সব হিসাব। মিলের খরচ আসে মিল গুনে; মেসে জমা দেওয়া টাকা খরচে আর ধরা হয় না, নইলে দুবার কাটা হতো। */
 function month(S, ym) {
-  const o = { ym, salary: 0, otherInc: 0, exp: 0, by: {}, lent: 0, back: 0, took: 0, repaid: 0, mess: 0, meals: 0, mealCost: 0,
+  const o = { ym, salary: 0, otherInc: 0, incBy: {}, exp: 0, by: {}, pay: {}, shopExp: 0, shopAdv: 0, shopOut: 0, shopFree: 0, saved: 0, unsaved: 0, lent: 0, back: 0, took: 0, repaid: 0, mess: 0, meals: 0, mealCost: 0,
     slots: { s: 0, d: 0, r: 0 }, days: {}, list: [] };
   const day = d => o.days[d] || (o.days[d] = { exp: 0, meal: 0, n: 0 });
   for (const t of S.tx) {
     if (t.d.slice(0, 7) !== ym) continue;
     o.list.push(t);
-    if (t.t === 'inc') t.cat === 'salary' ? o.salary += t.a : o.otherInc += t.a;
-    else if (t.t === 'exp') { o.exp += t.a; o.by[t.cat] = r2((o.by[t.cat] || 0) + t.a); day(t.d).exp += t.a; }
+    if (t.t === 'inc') { t.cat === 'salary' ? o.salary += t.a : o.otherInc += t.a; const k = inc(t.cat).id; o.incBy[k] = r2((o.incBy[k] || 0) + t.a); }
+    else if (t.t === 'exp') { o.exp += t.a; const w = t.src === 'shop' ? 'shop' : t.pay || 'cash'; o.pay[w] = r2((o.pay[w] || 0) + t.a); if (t.src === 'shop') o.shopExp += t.a; o.by[t.cat] = r2((o.by[t.cat] || 0) + t.a); day(t.d).exp += t.a; }
     else if (t.t === 'give') o.lent += t.a;
     else if (t.t === 'back') o.back += t.a;
     else if (t.t === 'take') o.took += t.a;
     else if (t.t === 'repay') o.repaid += t.a;
     else if (t.t === 'mess') o.mess += t.a;
+    else if (t.t === 'sadv') o.shopAdv += t.a;
+    else if (t.t === 'sret') t.how === 'free' ? o.shopFree += t.a : o.shopOut += t.a;
+    else if (t.t === 'save') o.saved += t.a;
+    else if (t.t === 'unsave') o.unsaved += t.a;
   }
   for (const d in S.meals) if (d.slice(0, 7) === ym) {
     const m = S.meals[d], n = mealN(m); if (!n) continue;
@@ -69,7 +85,10 @@ function month(S, ym) {
   o.toPeople = o.lent + o.repaid + o.gift;
   o.foodAll = o.mealCost + (o.by.food || 0);
   o.spent = o.mealCost + o.exp;
-  o.left = o.income + o.back + o.took - o.mealCost - o.exp - o.lent - o.repaid;
+  o.shopIn = o.shopExp + o.shopAdv;
+  o.net = o.income - o.spent;
+  /* দোকানের ক্যাশ থেকে করা খরচ নিজের হাত থেকে যায় না: খরচ বাড়ে, সাথে দোকানের দেনাও বাড়ে */
+  o.left = o.income + o.back + o.took + o.shopIn + o.unsaved - o.mealCost - o.exp - o.lent - o.repaid - o.shopOut - o.saved;
   o.messDue = o.mealCost - o.mess;
   for (const k in o) if (typeof o[k] === 'number') o[k] = r2(o[k]);
   o.list.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.ts - a.ts);
@@ -81,6 +100,36 @@ function messTotal(S) {
   for (const d in S.meals) c += mealN(S.meals[d]) * (S.meals[d].rate || S.set.rate);
   for (const t of S.tx) if (t.t === 'mess') p += t.a;
   return r2(c - p);
+}
+/* দোকানের ক্যাশ: কত নেওয়া হয়েছে, কত মিটেছে (সব মাস মিলিয়ে) */
+function shop(S) {
+  const o = { due: 0, took: 0, paid: 0, by: {}, list: [] };
+  for (const t of S.tx) {
+    if (t.t === 'sadv' || (t.t === 'exp' && t.src === 'shop')) { o.took += t.a; const k = t.t === 'sadv' ? '_adv' : t.cat; o.by[k] = r2((o.by[k] || 0) + t.a); }
+    else if (t.t === 'sret') o.paid += t.a; else continue;
+    o.list.push(t);
+  }
+  o.took = r2(o.took); o.paid = r2(o.paid); o.due = r2(o.took - o.paid);
+  o.list.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.ts - a.ts); return o;
+}
+/* সব দেনা আর পাওনা এক জায়গায় */
+function dues(S) {
+  const P = people(S), sh = shop(S).due, ms = messTotal(S);
+  const o = { shop: Math.max(0, sh), shopAdv: Math.max(0, -sh), people: r2(-P.filter(p => p.net < 0).reduce((a, p) => a + p.net, 0)), get: r2(P.filter(p => p.net > 0).reduce((a, p) => a + p.net, 0)), mess: Math.max(0, ms), messAdv: Math.max(0, -ms) };
+  o.owe = r2(o.shop + o.people + o.mess); o.recv = r2(o.get + o.shopAdv + o.messAdv); return o;
+}
+const goalSum = (S, id) => r2(S.tx.reduce((a, t) => t.g === id ? a + (t.t === 'save' ? t.a : t.t === 'unsave' ? -t.a : 0) : a, 0));
+/* একটা খাতের পুরো ছবি: মাসের মোট, ভাগ, ছয় মাস। খাবারে মেসের মিলও আলাদা করে দেখায় */
+function catStat(S, id, ym) {
+  const m = month(S, ym), o = { list: m.list.filter(t => t.t === 'exp' && t.cat === id), sub: {}, total: m.by[id] || 0, meal: id === 'food' ? m.mealCost : 0, mon: [], all: 0 };
+  for (const t of o.list) { const k = t.sub || ''; o.sub[k] = r2((o.sub[k] || 0) + t.a); }
+  for (let i = 5; i >= 0; i--) { const y = addM(ym, -i); o.mon.push({ ym: y, v: r2(S.tx.reduce((a, t) => t.t === 'exp' && t.cat === id && t.d.slice(0, 7) === y ? a + t.a : a, 0)) }); }
+  o.prev = o.mon[4].v; o.all = r2(S.tx.reduce((a, t) => t.t === 'exp' && t.cat === id ? a + t.a : a, 0)); return o;
+}
+function year(S, y) {
+  const o = { y, income: 0, spent: 0, by: {}, mon: [] };
+  for (let i = 1; i <= 12; i++) { const m = month(S, y + '-' + p2(i)); o.mon.push(m); o.income += m.income; o.spent += m.spent; for (const k in m.by) o.by[k] = r2((o.by[k] || 0) + m.by[k]); if (m.mealCost) o.by._m = r2((o.by._m || 0) + m.mealCost); }
+  o.income = r2(o.income); o.spent = r2(o.spent); o.net = r2(o.income - o.spent); return o;
 }
 /* কার কাছে পাব, কাকে দেব। net > 0 মানে আমি পাব */
 function people(S) {
@@ -121,8 +170,13 @@ const KW = [
   ['med', 'ওষুধ|ঔষধ|ডাক্তার|হাসপাতাল|টেস্ট|চিকিৎসা|ফার্মেসি|medicine|doctor'],
   ['food', 'চা(\\s|$)|কফি|নাস্তা|নাশতা|বিরিয়ানি|বার্গার|সিঙ্গারা|সিঙাড়া|সমুচা|খাবার|খাওয়া|খেলাম|খাইছি|হোটেল|রেস্টুরেন্ট|বিস্কুট|কোক|পানি|ফল|ডিম|মিষ্টি|পিজ্জা|সিগারেট|পান(\\s|$)|পুরি|পরোটা|তেহারি|ফুচকা|চটপটি|আইসক্রিম|tea|coffee|food|snack|lunch|dinner'],
   ['shop', 'জামা|কাপড়|শার্ট|প্যান্ট|জুতা|জুতো|গেঞ্জি|কেনাকাটা|বাজার|সাবান|শ্যাম্পু|কিনলাম|কিনছি|shopping|shirt'],
+  ['bill', 'বিদ্যুৎ|কারেন্ট বিল|গ্যাস ?বিল|পানির বিল|ময়লার|বুয়া|electric'],
+  ['inst', 'কিস্তি|সমিতি|emi'],
+  ['dan', 'দান|সদকা|মসজিদ|উপহার|গিফট|দাওয়াত|gift'],
+  ['edu', 'বই|খাতা কিন|কোর্স|পড়াশোনা|টিউশন|course|book'],
+  ['fun', 'সিনেমা|গেম|ঘুরতে|ঘোরা|পার্ক|আড্ডা|movie|game'],
   ['home', 'বাড়ি|বাসায়|আম্মু|আব্বু|আম্মা|আব্বা|মাকে|বাবাকে|মা কে|পরিবার|home'],
-  ['self', 'চুল|সেলুন|নিজের|জিম|সিনেমা|গেম|বই|ঘুরতে|ঘোরা']
+  ['self', 'চুল|সেলুন|নিজের|জিম|পারফিউম']
 ];
 const HOME = X('^(আম্মু|আব্বু|আম্মা|আব্বা|মা|বাবা|বাড়ি|বউ|ভাই|বোন)$');
 const NOTWHO = X('^(আজকে|কালকে|গতকালকে|থেকে|নিজেকে|কে|দিকে|সেদিনকে|পরশুকে)$');
@@ -173,7 +227,13 @@ function parse(text, S, today, hour) {
     const back = X('ফেরত|শোধ|পরিশোধ').test(q), loan = X('ধার|হাওলাত|লোন|কর্জ').test(q);
     const know = (S && S.tx ? people(S) : []);
     const fix = w => { const k = know.find(p => p.who.toLowerCase() === w); return k ? k.who : w; };
-    if (X('বেতন|salary|মাইনে').test(q)) { e.t = 'inc'; e.cat = 'salary'; }
+    /* দোকানের ক্যাশ। "দোকান থেকে চাল কিনলাম" মানে কেনাকাটা, তাই শুধু "ক্যাশ" লেখা থাকলে বা আর কোনো জিনিসের নাম না থাকলে ধরা হয় */
+    const rest = q.replace(X('\\d+(\\.\\d+)?|টাকার|টাকা|tk|taka|দোকানের|দোকানে|দোকান|ক্যাশে|ক্যাশ|থেকে|নগদ|নিলাম|নিছি|নিয়েছি|তুললাম|তুলছি|ধার|অগ্রিম|advance|cash|দিলাম|দিছি|দিয়েছি|ফেরত|শোধ|জমা|খরচ|করলাম', 'g'), ' ').replace(/\s+/g, ' ').trim();
+    const cashW = X('ক্যাশ|(^|\\s)cash').test(q), shopW = cashW || X('দোকান').test(q);
+    if (shopW && X('(ফেরত|শোধ|জমা)').test(q) && X('দোকানে|ক্যাশে').test(q)) { e.t = 'sret'; e.how = 'cash'; e.cat = ''; }
+    else if (shopW && X('থেকে').test(q) && !rest) { e.t = 'sadv'; e.cat = ''; }
+    else if (cashW && X('থেকে').test(q)) { e.src = 'shop'; const k = KW.find(k => X(k[1]).test(rest)); e.cat = k ? k[0] : 'other'; e.note = rest; }
+    else if (X('বেতন|salary|মাইনে').test(q)) { e.t = 'inc'; e.cat = 'salary'; }
     else if (X('(^|\\s)(মেসে|ম্যাচে|মেসের|ম্যাচের|mess)(\\s|$)').test(q)) { e.t = 'mess'; e.cat = ''; }
     else if (from && X('পেলাম|নিলাম|পাইছি|নিছি|পেয়েছি|নিয়েছি|দিছে|দিল').test(q)) {
       e.who = fix(from); e.cat = '';
@@ -185,7 +245,9 @@ function parse(text, S, today, hour) {
       else { e.who = fix(who); e.cat = ''; e.t = back ? 'repay' : 'give'; }
     }
     else if (back && X('দিল|দিছে|দিয়েছে|পেলাম|পাইছি').test(q) && !/\d/.test(toks[0])) { e.t = 'back'; e.cat = ''; e.who = fix(toks[0]); }
-    else if (X('আয়|ইনকাম|বোনাস|টিপস|বখশিস|পেমেন্ট পেলাম|income|bonus').test(q)) { e.t = 'inc'; e.cat = 'extra'; e.note = note; }
+    else if (X('আয়|ইনকাম|বোনাস|টিপস|বখশিস|পেমেন্ট পেলাম|income|bonus').test(q)) { e.t = 'inc'; e.cat = X('বোনাস|bonus').test(q) ? 'bonus' : 'extra'; e.note = note; }
+    else if (X('ওভারটাইম|overtime').test(q)) { e.t = 'inc'; e.cat = 'over'; }
+    else if (X('কমিশন|commission').test(q)) { e.t = 'inc'; e.cat = 'comm'; }
     else {
       const own = ((S && S.cats) || []).find(c => q.includes(N(c.n).toLowerCase()));
       const k = own ? [own.id] : KW.find(k => X(k[1]).test(q));
@@ -209,10 +271,15 @@ function ask(q0, S, today) {
   const p = P.find(p => p.who.length > 1 && q.includes(p.who.toLowerCase()));
   if (p) return p.net > 0 ? `${p.who}-এর কাছে আপনি ৳${money(p.net)} পাবেন।` : p.net < 0 ? `${p.who} আপনার কাছে ৳${money(-p.net)} পাবে।` : `${p.who}-এর সাথে কোনো বাকি নেই।`;
   if (X('পাসওয়ার্ড|password').test(q)) return 'পাসওয়ার্ড আমি দেখতে পারি না। নিচের "পাসওয়ার্ড" ঘরে পিন দিয়ে খুলুন।';
+  const D = dues(S);
+  if (X('দোকান|ক্যাশ').test(q)) { const s = shop(S); return s.due > 0 ? `দোকানের ক্যাশ থেকে নেওয়া ৳${money(s.due)} এখনো বাকি।\n${M} নিয়েছেন ৳${money(m.shopIn)}, মিটিয়েছেন ৳${money(r2(m.shopOut + m.shopFree))}।` : s.due < 0 ? `দোকানে ৳${money(-s.due)} বেশি দেওয়া আছে।` : 'দোকানের কাছে কোনো বাকি নেই।'; }
+  if (X('সঞ্চয়|জমেছে|জমল').test(q)) return S.goals.length ? S.goals.map(g => `${g.n}: ৳${money(goalSum(S, g.id))} / ৳${money(g.a)}`).join('\n') : 'এখনো কোনো সঞ্চয়ের লক্ষ্য নেই।';
+  if (X('অতিরিক্ত|আয়ের চেয়ে|কত বাঁচ|বাঁচছে').test(q)) return m.net < 0 ? `${M} আয়ের চেয়ে ৳${money(-m.net)} বেশি খরচ হয়েছে। আয় ৳${money(m.income)}, খরচ ৳${money(m.spent)}।` : `${M} আয় থেকে ৳${money(m.net)} বাঁচছে। আয় ৳${money(m.income)}, খরচ ৳${money(m.spent)}।`;
   if (X('পাব|দেনা|পাওনা|ধার').test(q)) {
     const g = P.filter(p => p.net > 0), t = P.filter(p => p.net < 0);
-    if (!g.length && !t.length) return 'এখন কারো সাথে দেনা-পাওনা নেই।';
-    return (g.length ? 'আপনি পাবেন:\n' + g.map(p => `${p.who}: ৳${money(p.net)}`).join('\n') : '') + (g.length && t.length ? '\n\n' : '') + (t.length ? 'আপনাকে দিতে হবে:\n' + t.map(p => `${p.who}: ৳${money(-p.net)}`).join('\n') : '');
+    const x = (D.shop ? `\n\nদোকানের ক্যাশে বাকি: ৳${money(D.shop)}` : '') + (D.mess ? `\n\nমেসে বাকি: ৳${money(D.mess)}` : '');
+    if (!g.length && !t.length) return x.trim() || 'এখন কারো সাথে দেনা-পাওনা নেই।';
+    return (g.length ? 'আপনি পাবেন:\n' + g.map(p => `${p.who}: ৳${money(p.net)}`).join('\n') : '') + (g.length && t.length ? '\n\n' : '') + (t.length ? 'আপনাকে দিতে হবে:\n' + t.map(p => `${p.who}: ৳${money(-p.net)}`).join('\n') : '') + x;
   }
   if (X('মিল|মেস|ম্যাচ').test(q)) return `${M} ${cnt(m.meals)}টি মিল, মোট ৳${money(m.mealCost)}।\nসকাল ${cnt(m.slots.s)}, দুপুর ${cnt(m.slots.d)}, রাত ${cnt(m.slots.r)}।\nমেসে দিয়েছেন ৳${money(m.mess)}, ${m.messDue > 0 ? 'বাকি ৳' + money(m.messDue) : m.messDue < 0 ? 'বেশি দেওয়া আছে ৳' + money(-m.messDue) : 'কোনো বাকি নেই'}।`;
   if (X('পরামর্শ|বুদ্ধি|কমাব|কমানো|বাঁচা|জমাব|জমানো').test(q)) return advice(S, today);
@@ -227,21 +294,31 @@ function ask(q0, S, today) {
   if (X('খরচ|সারাংশ|হিসাব|গেল|গেছে|কেমন').test(q)) return `${M} মোট খরচ ৳${money(m.spent)}।` + (top.length ? '\n' + top.slice(0, 5).map(x => `${nm(x[0])}: ৳${money(x[1])}`).join('\n') : '') + `\n\nমানুষকে দিয়েছেন ৳${money(m.toPeople)}। হাতে আছে ৳${money(m.left)}।`;
   return null;
 }
-function advice(S, today) {
+const advice = (S, today) => { const o = tips(S, today); return o.length ? o.map(x => x.x).join('\n\n') : 'হিসাব ঠিকঠাক চলছে। আরও কিছুদিন লিখলে ভালো পরামর্শ দিতে পারব।'; };
+/* প্রতিটা পরামর্শ: x লেখা, i আইকন, k ভালো/সতর্ক, go কোথায় দেখবে */
+function tips(S, today) {
   const ym = today.slice(0, 7), m = month(S, ym), l = month(S, addM(ym, -1)), out = [];
-  const s = safeDay(S, today);
-  if (!m.income) out.push('এ মাসের বেতন এখনো লেখা হয়নি। বেতন লিখলে দিনে কত খরচ করা যায় বলতে পারব।');
-  else if (m.left < 0) out.push(`আয়ের চেয়ে ৳${money(-m.left)} বেশি বেরিয়ে গেছে।`);
-  else if (s) out.push(`বাকি ${bn(s.days)} দিন দিনে ৳${money(s.per)}-এর মধ্যে থাকুন${s.bills ? ' (বাকি বিল ৳' + money(s.bills) + ' আলাদা রেখে)' : ''}।`);
-  for (const id in S.budgets) { const b = S.budgets[id], u = m.by[id] || 0; if (b && u > b) out.push(`${cat(S, id).n}: বাজেটের চেয়ে ৳${money(u - b)} বেশি হয়েছে।`); else if (b && u >= b * .8) out.push(`${cat(S, id).n}: বাজেটের আর ৳${money(b - u)} বাকি।`); }
-  const el = +today.slice(8) / dim(ym);
+  const s = safeDay(S, today), D = dues(S), day = +today.slice(8), el = day / dim(ym), add = (k, i, x, go) => out.push({ k, i, x, go });
+  if (!m.income) add('w', 'cash', 'এ মাসের বেতন এখনো লেখা হয়নি। বেতন লিখলে দিনে কত খরচ করা যায় বলতে পারব।', 'add:inc');
+  else if (m.net < 0) add('b', 'chart', `আয়ের চেয়ে ৳${money(-m.net)} বেশি খরচ হয়ে গেছে।`, 'go:stats');
+  else if (s && m.left > 0) add('g', 'cash', `বাকি ${bn(s.days)} দিন দিনে ৳${money(s.per)}-এর মধ্যে থাকুন${s.bills ? ' (বাকি বিল ৳' + money(s.bills) + ' আলাদা রেখে)' : ''}।`, 'go:stats');
+  if (D.shop > 0) add(m.salary && D.shop > m.salary * .3 ? 'b' : 'w', 'till', `দোকানের ক্যাশে ৳${money(D.shop)} বাকি${m.shopIn ? `, এ মাসে নিয়েছেন ৳${money(m.shopIn)}` : ''}। বেতন পেলে আগে এটা মিটিয়ে নিন।`, 'go:shop');
+  if (m.income && day >= 7 && day < dim(ym)) { const fix = m.by.rent || 0, pr = r2(fix + (m.spent - fix) / el); if (pr > m.income && m.net >= 0) add('w', 'chart', `এভাবে চললে মাস শেষে আনুমানিক ৳${money(Math.round(pr))} খরচ হবে, যা আয়ের চেয়ে বেশি।`, 'go:stats'); }
+  for (const id in S.budgets) { const b = S.budgets[id], u = m.by[id] || 0; if (b && u > b) add('b', id, `${cat(S, id).n}: বাজেটের চেয়ে ৳${money(u - b)} বেশি হয়েছে।`, 'catv:' + id); else if (b && u >= b * .8) add('w', id, `${cat(S, id).n}: বাজেটের আর ৳${money(b - u)} বাকি।`, 'catv:' + id); }
   let w = null; for (const id in m.by) { const g = m.by[id] - (l.by[id] || 0) * el; if (l.by[id] && id !== 'rent' && g > 100 && (!w || g > w[1])) w = [id, g]; }
-  if (w) out.push(`"${cat(S, w[0]).n}" খাতে গত মাসের এই সময়ের তুলনায় আনুমানিক ৳${money(Math.round(w[1]))} বেশি খরচ হচ্ছে।`);
-  if ((m.by.food || 0) > m.mealCost * .5 && m.by.food > 300) out.push(`বাইরের খাবারে ৳${money(m.by.food)} গেছে, যা মেসের প্রায় ${bn(Math.floor(m.by.food / S.set.rate))}টি মিলের সমান।`);
-  const g = people(S).filter(p => p.net > 0).reduce((a, p) => a + p.net, 0);
-  if (g > 0) out.push(`মানুষের কাছে ৳${money(g)} পাওনা আছে। তাগাদা দিলে হাতে টাকা বাড়বে।`);
-  return out.length ? out.join('\n\n') : 'হিসাব ঠিকঠাক চলছে। আরও কিছুদিন লিখলে ভালো পরামর্শ দিতে পারব।';
+  if (w) add('w', w[0], `"${cat(S, w[0]).n}" খাতে গত মাসের এই সময়ের তুলনায় আনুমানিক ৳${money(Math.round(w[1]))} বেশি খরচ হচ্ছে।`, 'catv:' + w[0]);
+  if ((m.by.food || 0) > m.mealCost * .5 && m.by.food > 300) add('w', 'food', `বাইরের খাবারে ৳${money(m.by.food)} গেছে, যা মেসের প্রায় ${bn(Math.floor(m.by.food / S.set.rate))}টি মিলের সমান।`, 'catv:food');
+  if (D.get > 0) add('g', 'people', `মানুষের কাছে ৳${money(D.get)} পাওনা আছে। তাগাদা দিলে হাতে টাকা বাড়বে।`, 'go:people');
+  return out;
 }
-g.Core = { N, bn, en, money, cnt, num, r2, iso, dt, addD, addM, dim, MON, DAY, mName, dName, CATS, cats, cat, blank, mealN, month, messTotal, people, billPaid, safeDay, parse, ask, advice };
+/* কিনলে চলবে কি না: শুধু যোগ-বিয়োগ, ইন্টারনেট লাগে না */
+function afford(S, today, a) {
+  const m = month(S, today.slice(0, 7)), s = safeDay(S, today), D = dues(S); if (!s) return { k: 'w', t: 'আগে এ মাসের আয় লিখুন', x: 'আয় না জানলে কেনা ঠিক হবে কি না বলা যায় না।' };
+  const free = r2(m.left - s.bills), after = r2(free - a), per = Math.floor(after / s.days), used = Math.max(1, +today.slice(8)), avg = Math.round((m.spent - (m.by.rent || 0)) / used), debt = D.shop + D.people ? `\nমনে রাখুন, দোকান ও মানুষের কাছে ৳${money(r2(D.shop + D.people))} দেনা আছে।` : '';
+  if (after < 0) return { k: 'b', t: 'এখন না কেনাই ভালো', x: `বিল বাদ দিয়ে হাতে আছে ৳${money(free)}। কিনলে ৳${money(-after)} কম পড়বে।` + debt };
+  if (per < avg) return { k: 'w', t: 'কিনলে টানাটানি হবে', x: `কেনার পর বাকি ${bn(s.days)} দিন দিনে ৳${money(per)} করে থাকবে। এখন আপনার গড় খরচ দিনে ৳${money(avg)}।` + debt };
+  return { k: 'g', t: 'কিনতে পারেন', x: `কেনার পরও বাকি ${bn(s.days)} দিন দিনে ৳${money(per)} করে থাকবে। এখন গড় খরচ দিনে ৳${money(avg)}।` + debt };
+}
+g.Core = { N, bn, en, money, cnt, num, r2, iso, dt, addD, addM, dim, MON, DAY, mName, dName, CATS, cats, cat, blank, mealN, month, messTotal, people, billPaid, safeDay, parse, ask, advice, tips, afford, INC, inc, PAY, shop, dues, goalSum, catStat, year };
 if (typeof module !== 'undefined') module.exports = g.Core;
 })(typeof window !== 'undefined' ? window : globalThis);
