@@ -192,7 +192,7 @@ async function check(loud) {
   const r = S.set.upd; if (!repoOk(r)) return;
   try {
     const q = await fetch(`https://raw.githubusercontent.com/${r}/main/version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!q.ok) throw 0; const j = await q.json();
-    if (!(Number.isInteger(j.code) && typeof j.version === 'string' && String(j.apk).startsWith(`https://github.com/${r}/releases/download/`))) throw 0;
+    if (!(Number.isInteger(j.code) && typeof j.version === 'string' && [`https://github.com/${r}/raw/main/apk/`, `https://github.com/${r}/releases/download/`].some(x => String(j.apk).startsWith(x)))) throw 0;
     S.latest = { code: j.code, version: j.version.slice(0, 12), apk: j.apk, notes: (Array.isArray(j.notes) ? j.notes : []).map(n => String(n).slice(0, 300)) }; save();
     if (loud) toast(upNew() ? 'নতুন ভার্সন পাওয়া গেছে' : 'আপনার অ্যাপ সবচেয়ে নতুন'); if (!sh && (V.tab === 'home' || V.tab === 'update')) render();
   } catch (e) { if (loud) toast('আপডেটের খবর আনা যায়নি। ইন্টারনেট আর ঠিকানা দেখুন'); }

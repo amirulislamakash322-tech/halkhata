@@ -11,8 +11,8 @@
 ## নতুন ভার্সন ছাড়ার নিয়ম
 1. `android/AndroidManifest.xml`-এ `versionCode` ও `versionName` বাড়ান।
 2. `web/app.js`-এ `VER` মিলিয়ে দিন এবং `LOG`-এর শুরুতে কী বদলাল লিখুন।
-3. `KS_PASS=... ./build.sh` চালিয়ে APK বানান, তারপর GitHub Release-এ (যেমন `v1.1`) APK তুলুন।
-4. APK Release-এ ওঠার পর `version.json`-এ `code`, `version`, `apk`, `notes` বদলান। তখনই অ্যাপের হোমে খবর যাবে।
+3. `KS_PASS=... ./build.sh` চালিয়ে APK বানান, `dist/` থেকে `apk/` ফোল্ডারে রাখুন।
+4. একই কমিটে `version.json`-এ `code`, `version`, `apk`, `notes` বদলান। পুশ হলেই অ্যাপের হোমে খবর যাবে।
 
 রিপোজিটরি public হতে হবে, নইলে অ্যাপ আপডেটের খবর পড়তে পারবে না।
 
