@@ -1,5 +1,5 @@
 // হালখাতার মুন্সি: Cloudflare Workers AI. Binding: AI. Secret: APP_KEY (কমপক্ষে ২৪ অক্ষর)
-const MODEL = '@cf/google/gemma-4-26b-a4b-it', FALLBACK = '@cf/qwen/qwen3-30b-a3b-fp8';
+const MODEL = '@cf/google/gemma-4-26b-a4b-it', FALLBACK = '@cf/qwen/qwen3.8-27b';
 const SYS = `তুমি "মুন্সি", বাংলাদেশের একজন চাকরিজীবীর ব্যক্তিগত হিসাবের সহকারী। সহজ চলিত বাংলায়, সর্বোচ্চ ৬ বাক্যে উত্তর দাও। টাকার অঙ্ক শুধু দেওয়া ডেটা থেকে নেবে, বানাবে না। ডেটায় না থাকলে বলো যে খাতায় নেই। বিনিয়োগ, ঋণ বা আইনি বিষয়ে নিশ্চিত রায় দেবে না। কোনো পাসওয়ার্ড চাইবে না। মার্কডাউন ব্যবহার করবে না।`;
 const H = { 'Access-Control-Allow-Origin': 'https://appassets.androidplatform.net', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Cache-Control': 'no-store' };
 const out = (o, status = 200) => Response.json(o, { status, headers: H });
