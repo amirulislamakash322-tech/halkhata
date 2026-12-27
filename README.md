@@ -1,0 +1,23 @@
+# হালখাতা
+
+ব্যক্তিগত হিসাব, মেসের মিল, দেনা-পাওনা ও পাসওয়ার্ডের Android অ্যাপ।
+
+## কোথায় কী
+- `web/` অ্যাপের স্ক্রিন ও হিসাব (`core.js` হিসাব, `vault.js` পাসওয়ার্ড, `report.js` PDF ও ছবি, `app.js` স্ক্রিন)
+- `android/` Android অংশ
+- `ai-worker/` মুন্সির AI (Cloudflare Workers AI)
+- `build.sh` APK বানানোর স্ক্রিপ্ট
+
+## নতুন ভার্সন ছাড়ার নিয়ম
+1. `android/AndroidManifest.xml`-এ `versionCode` ও `versionName` বাড়ান।
+2. `web/app.js`-এ `VER` মিলিয়ে দিন এবং `LOG`-এর শুরুতে কী বদলাল লিখুন।
+3. `KS_PASS=... ./build.sh` চালিয়ে APK বানান, তারপর GitHub Release-এ (যেমন `v1.1`) APK তুলুন।
+4. APK Release-এ ওঠার পর `version.json`-এ `code`, `version`, `apk`, `notes` বদলান। তখনই অ্যাপের হোমে খবর যাবে।
+
+রিপোজিটরি public হতে হবে, নইলে অ্যাপ আপডেটের খবর পড়তে পারবে না।
+
+## সাইনিং কী
+`halkhata.keystore` ও `keystore-pass.txt` কখনো GitHub-এ দেবেন না। এগুলো নিজের কাছে নিরাপদে রাখুন। এই কী হারালে পুরোনো অ্যাপের ওপর আপডেট বসানো যাবে না।
+
+## AI বসানো
+`ai-worker/` থেকে `npx wrangler deploy`, তারপর `npx wrangler secret put APP_KEY`। Worker-এর ঠিকানা আর APP_KEY অ্যাপের সেটিংস > মুন্সির AI-তে বসান।
